@@ -1,7 +1,7 @@
-# Nasr Documents Plugin v1.1.6 — Security Improvements
+# PDF Document Manager — Security Improvements
 
 ## Overview
-تمام مشکلات امنیتی و پایداری شناسایی‌شده در پلاگین Nasr Documents برطرف شدند. این فایل تغییرات انجام‌شده را مستند می‌کند.
+این فایل بخشی از اصلاحات امنیتی و پایداری انجام‌شده در افزونه را مستند می‌کند.
 
 ---
 

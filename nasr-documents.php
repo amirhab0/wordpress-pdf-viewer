@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: Nasr Documents
- * Description: مدیریت و نمایش عمومی اسناد PDF شرکت نصر
- * Version: 1.2.1
+ * Plugin Name: PDF Document Manager
+ * Description: مدیریت و نمایش اسناد PDF در وردپرس
+ * Version: 1.2.2
  * Author: Nasr Industries
  * Text Domain: nasr-documents
  */
@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'NASR_DOCS_VERSION', '1.2.1' );
+define( 'NASR_DOCS_VERSION', '1.2.2' );
 define( 'NASR_DOCS_FILE', __FILE__ );
 define( 'NASR_DOCS_PATH', plugin_dir_path( __FILE__ ) );
 define( 'NASR_DOCS_URL', plugin_dir_url( __FILE__ ) );

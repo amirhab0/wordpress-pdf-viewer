@@ -37,7 +37,7 @@ $pdfjs        = NASR_DOCS_URL . 'assets/vendor/pdfjs/';
     <div class="nasr-docs-container">
         <header class="nasr-docs-heading">
             <div>
-                <p class="nasr-docs-eyebrow">مرکز اسناد نصر</p>
+                <p class="nasr-docs-eyebrow">مرکز اسناد</p>
                 <h1><?php echo esc_html( get_post_field( 'post_title', $post_id ) ); ?></h1>
                 <?php if ( $description ) : ?>
                     <div class="nasr-docs-description"><?php echo wp_kses_post( wpautop( $description ) ); ?></div>

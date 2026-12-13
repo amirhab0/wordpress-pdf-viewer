@@ -1,8 +1,8 @@
-# Nasr Documents Plugin — Quick Start Guide
+# PDF Document Manager — Quick Start Guide
 
 ## What's New (Security Update)
 
-Your Nasr Documents plugin v1.1.6 has been hardened with 6 critical security fixes:
+This plugin includes security and stability fixes documented below:
 
 | Feature | Status | Details |
 |---------|--------|---------|

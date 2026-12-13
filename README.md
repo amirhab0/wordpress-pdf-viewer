@@ -1,8 +1,8 @@
-# Nasr Documents
+# PDF Document Manager
 
 A WordPress plugin for managing PDF documents and displaying published documents on a reader page that uses the site's theme.
 
-**Current plugin version:** 1.2.1
+**Current plugin version:** 1.2.2
 
 ## Features
 
@@ -23,7 +23,7 @@ A WordPress plugin for managing PDF documents and displaying published documents
 
 1. Download or clone this repository.
 2. Copy the project folder into `wp-content/plugins/` and name it `nasr-documents`.
-3. Activate **Nasr Documents** from **Plugins** in the WordPress admin.
+3. Activate **PDF Document Manager** from **Plugins** in the WordPress admin.
 4. Go to **Settings → Permalinks** and save once to refresh rewrite rules.
 5. Open **Document Management**, add a document, upload a PDF, and publish it.
 
@@ -54,7 +54,7 @@ Back up the site and database before updating. Install the new plugin files and 
 
 ## Development and releases
 
-The plugin's version appears in the header and `NASR_DOCS_VERSION` constant in `nasr-documents.php`, and in the version information in `readme.txt`. Keep these values aligned when preparing a release. Use version tags in `vMAJOR.MINOR.PATCH` form, for example `v1.2.2` for a patch release, then publish the tag from the repository's **Releases** page with notes describing the changes.
+The plugin's version appears in the header and `NASR_DOCS_VERSION` constant in `nasr-documents.php`, and in the version information in `readme.txt`. Keep these values aligned when preparing a release. Use version tags in `vMAJOR.MINOR.PATCH` form, for example `v1.2.3` for a patch release, then publish the tag from the repository's **Releases** page with notes describing the changes.
 
 See [QUICK_START.md](QUICK_START.md) for additional setup notes and [SECURITY_IMPROVEMENTS.md](SECURITY_IMPROVEMENTS.md) for security-related implementation notes.
 
