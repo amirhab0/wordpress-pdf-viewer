@@ -24,11 +24,13 @@ A WordPress plugin for managing PDF documents and displaying published documents
 
 ## Install
 
-1. Download or clone this repository.
-2. Copy the project folder into `wp-content/plugins/` as `pdf-document-manager`.
-3. Activate **PDF Document Manager** from **Plugins** in the WordPress admin.
+1. Download the installable plugin ZIP from the project's **Releases** page. Use the packaged release ZIP, not GitHub's automatically generated **Source code** ZIP.
+2. In WordPress, open **Plugins → Add New Plugin → Upload Plugin**, choose the ZIP, and select **Install Now**.
+3. Activate **PDF Document Manager** from the Plugins page.
 4. Go to **Settings → Permalinks** and save once to refresh rewrite rules.
 5. Open **Document Management**, add a document, upload a PDF, and publish it.
+
+The installable ZIP must preserve the plugin directory name used by the existing 2.0.0 installation. Keep that directory name and the main file name `pdf-document-manager.php` unchanged in every release package so WordPress can identify the installed plugin.
 
 Published documents are public. Do not publish confidential PDFs.
 
@@ -67,7 +69,9 @@ Draft documents are not publicly viewable. Document URLs use sequential IDs, so 
 
 ## Updating
 
-Back up the site and database before updating. Install the new plugin files and replace the existing plugin version. The documents are stored under `wp-content/pdf-document-manager`, outside this repository, so replacing plugin files does not include those uploaded PDFs. Upgrades from versions before 2.0.0 do not migrate the old document records or storage directory.
+Back up the site and database before updating. Download the installable ZIP from **Releases**, then use **Plugins → Add New Plugin → Upload Plugin**. After WordPress checks the ZIP, choose **Replace current with uploaded** for the existing PDF Document Manager installation. If WordPress only offers a separate installation, stop; the package directory name must exactly match the directory used by the installed 2.0.0 copy. Do not activate a duplicate copy. Keep that directory name unchanged in all later versions.
+
+The documents are stored under `wp-content/pdf-document-manager`, outside the plugin directory, so replacing plugin files does not include those uploaded PDFs. Upgrades from versions before 2.0.0 do not migrate the old document records or storage directory.
 
 ## Development and releases
 
