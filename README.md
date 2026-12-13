@@ -2,7 +2,7 @@
 
 A WordPress plugin for managing PDF documents and displaying published documents on a reader page that uses the site's theme.
 
-**Current plugin version:** 1.2.2
+**Current plugin version:** 2.0.0
 
 ## Features
 
@@ -10,7 +10,7 @@ A WordPress plugin for managing PDF documents and displaying published documents
 - Give each published document a stable public URL, such as `/documents/2/`.
 - Replace a PDF without changing the document's ID or URL.
 - Read PDFs in the browser with the bundled PDF.js viewer, or download and print them.
-- Store PDFs in `wp-content/nasr-documents` instead of the public uploads directory.
+- Store PDFs in `wp-content/pdf-document-manager` instead of the public uploads directory.
 - Support PDF.js page navigation, zoom, search, thumbnails, rotation, and dark mode.
 
 ## Requirements
@@ -22,7 +22,7 @@ A WordPress plugin for managing PDF documents and displaying published documents
 ## Install
 
 1. Download or clone this repository.
-2. Copy the project folder into `wp-content/plugins/` and name it `nasr-documents`.
+2. Copy the project folder into `wp-content/plugins/` and name it `pdf-document-manager`.
 3. Activate **PDF Document Manager** from **Plugins** in the WordPress admin.
 4. Go to **Settings → Permalinks** and save once to refresh rewrite rules.
 5. Open **Document Management**, add a document, upload a PDF, and publish it.
@@ -34,7 +34,7 @@ Published documents are public. Do not publish confidential PDFs.
 The plugin writes an `.htaccess` rule for Apache. Nginx does not read `.htaccess`; add this rule to the site's `server` block and reload Nginx:
 
 ```nginx
-location ^~ /wp-content/nasr-documents/ {
+location ^~ /wp-content/pdf-document-manager/ {
     deny all;
     return 403;
 }
@@ -50,11 +50,11 @@ Draft documents are not publicly viewable. Document URLs use sequential IDs, so 
 
 ## Updating
 
-Back up the site and database before updating. Install the new plugin files and replace the existing plugin version. The documents are stored under `wp-content/nasr-documents`, outside this repository, so replacing plugin files does not include those uploaded PDFs.
+Back up the site and database before updating. Install the new plugin files and replace the existing plugin version. The documents are stored under `wp-content/pdf-document-manager`, outside this repository, so replacing plugin files does not include those uploaded PDFs.
 
 ## Development and releases
 
-The plugin's version appears in the header and `NASR_DOCS_VERSION` constant in `nasr-documents.php`, and in the version information in `readme.txt`. Keep these values aligned when preparing a release. Use version tags in `vMAJOR.MINOR.PATCH` form, for example `v1.2.3` for a patch release, then publish the tag from the repository's **Releases** page with notes describing the changes.
+The plugin's version appears in the header and `PDFDM_VERSION` constant in `pdf-document-manager.php`, and in the version information in `readme.txt`. Keep these values aligned when preparing a release. Use version tags in `vMAJOR.MINOR.PATCH` form, for example `v2.0.1` for a patch release, then publish the tag from the repository's **Releases** page with notes describing the changes.
 
 See [QUICK_START.md](QUICK_START.md) for additional setup notes and [SECURITY_IMPROVEMENTS.md](SECURITY_IMPROVEMENTS.md) for security-related implementation notes.
 

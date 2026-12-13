@@ -11,13 +11,13 @@
 **مشکل:** بدون محدودیت درخواست، سرور در معرض حملات DDoS قرار دارد.
 
 **حل:**
-- متد جدید `check_rate_limit()` در `class-nasr-documents.php` اضافه شد
-- محدودیت: **60 درخواست در دقیقه** برای هر IP (فیلتر `nasr_docs_rate_limit`) — در 1.1.6 از ۱۰ بیشتر شد چون نمایش عادی PDF.js را می‌شکست
+- متد جدید `check_rate_limit()` در `class-pdf-document-manager.php` اضافه شد
+- محدودیت: **60 درخواست در دقیقه** برای هر IP (فیلتر `pdfdm_rate_limit`) — در 1.1.6 از ۱۰ بیشتر شد چون نمایش عادی PDF.js را می‌شکست
 - استفاده از WordPress transients برای ذخیره موقت تعداد درخواست‌ها
 - متد `get_client_ip()` اضافه شد برای شناسایی صحیح IP از پشت proxy/CDN
 
 **فایل‌های تغییریافته:**
-- `includes/class-nasr-documents.php` - `check_rate_limit()` و `get_client_ip()`
+- `includes/class-pdf-document-manager.php` - `check_rate_limit()` و `get_client_ip()`
 
 ---
 
@@ -26,13 +26,13 @@
 
 **حل:**
 - Nonce tokens به درخواست‌های دانلود اضافه شد
-- دانلود‌ها اکنون `?nasr_nonce=` parameter نیاز دارند
+- دانلود‌ها اکنون `?pdfdm_nonce=` parameter نیاز دارند
 - سرور با `wp_verify_nonce()` تایید می‌کند
 - خطای 403 برای نونس نامعتبر
 
 **فایل‌های تغییریافته:**
 - `templates/single-document.php` - Nonce به دانلود URL اضافه شد
-- `includes/class-nasr-documents.php` - `handle_file_request()` نونس را تایید می‌کند
+- `includes/class-pdf-document-manager.php` - `handle_file_request()` نونس را تایید می‌کند
 
 ---
 
@@ -48,7 +48,7 @@
 - `Cache-Control: private, no-cache` — مرورگر باید هر بار از سرور بپرسد
 
 **فایل‌های تغییریافته:**
-- `includes/class-nasr-documents.php` - `stream_pdf()` و `send_as_text()`
+- `includes/class-pdf-document-manager.php` - `stream_pdf()` و `send_as_text()`
 
 ---
 
@@ -63,7 +63,7 @@
 4. پیام خطا برای فایل‌های معیوب
 
 **فایل‌های تغییریافته:**
-- `includes/class-nasr-documents.php` - `validate_pdf_structure()` و بهبود `handle_upload()`
+- `includes/class-pdf-document-manager.php` - `validate_pdf_structure()` و بهبود `handle_upload()`
 
 ---
 
@@ -78,7 +78,7 @@
 - جلوگیری از `out of memory` errors
 
 **فایل‌های تغییریافته:**
-- `includes/class-nasr-documents.php` - `send_as_text()`
+- `includes/class-pdf-document-manager.php` - `send_as_text()`
 
 ---
 
@@ -88,11 +88,11 @@
 **حل:**
 - ثابت `MAX_FILE_SIZE = 104857600` (100MB) اضافه شد
 - آپلود‌های بزرگ‌تر از 100MB رد می‌شوند
-- Filter `nasr_docs_max_file_size` برای تنظیم سفارشی
+- Filter `pdfdm_max_file_size` برای تنظیم سفارشی
 - پیام خطای واضح در UI
 
 **فایل‌های تغییریافته:**
-- `includes/class-nasr-documents.php` - `MAX_FILE_SIZE` و `handle_upload()`
+- `includes/class-pdf-document-manager.php` - `MAX_FILE_SIZE` و `handle_upload()`
 
 ---
 
@@ -133,7 +133,7 @@
 
 ### Change Maximum File Size
 ```php
-add_filter( 'nasr_docs_max_file_size', function() {
+add_filter( 'pdfdm_max_file_size', function() {
     return 50 * 1024 * 1024; // 50MB
 } );
 ```
@@ -166,7 +166,7 @@ curl -I https://example.com/documents/1/view/
 ## File Changes Summary
 
 ### Modified Files
-1. **includes/class-nasr-documents.php** (Main security hardening)
+1. **includes/class-pdf-document-manager.php** (Main security hardening)
    - 5 متد جدید: `check_rate_limit()`, `get_client_ip()`, `validate_pdf_structure()`, و بهبود‌های stream
    - بهبود‌های `handle_file_request()` برای CSRF
    - بهبود‌های `handle_upload()` برای validation

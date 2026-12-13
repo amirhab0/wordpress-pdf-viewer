@@ -1,5 +1,5 @@
 document.addEventListener('click', function (event) {
-    const button = event.target.closest('.nasr-docs-copy');
+    const button = event.target.closest('.pdfdm-copy');
     if (!button) return;
 
     const url = button.getAttribute('data-url');

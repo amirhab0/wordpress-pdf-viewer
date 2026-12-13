@@ -3,12 +3,12 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-final class Nasr_Documents {
+final class PDF_Document_Manager {
     private static $instance = null;
-    const POST_TYPE = 'nasr_document';
-    const META_FILE = '_nasr_docs_filename';
-    const META_SIZE = '_nasr_docs_filesize';
-    const META_DESC = '_nasr_docs_description';
+    const POST_TYPE = 'pdfdm_document';
+    const META_FILE = '_pdfdm_filename';
+    const META_SIZE = '_pdfdm_filesize';
+    const META_DESC = '_pdfdm_description';
     const MAX_FILE_SIZE = 104857600; // 100MB in bytes
 
     public static function instance() {
@@ -55,7 +55,7 @@ final class Nasr_Documents {
     }
 
     public static function protect_storage_directory() {
-        $dir = nasr_docs_storage_dir();
+        $dir = pdfdm_storage_dir();
         if ( ! file_exists( $dir ) ) {
             wp_mkdir_p( $dir );
         }
@@ -107,12 +107,12 @@ final class Nasr_Documents {
     public function register_rewrite_rules() {
         add_rewrite_rule(
             '^documents/([0-9]+)/download/?$',
-            'index.php?nasr_doc_download=$matches[1]',
+            'index.php?pdfdm_doc_download=$matches[1]',
             'top'
         );
         add_rewrite_rule(
             '^documents/([0-9]+)/view/?$',
-            'index.php?nasr_doc_view=$matches[1]',
+            'index.php?pdfdm_doc_view=$matches[1]',
             'top'
         );
         add_rewrite_rule(
@@ -123,8 +123,8 @@ final class Nasr_Documents {
     }
 
     public function query_vars( $vars ) {
-        $vars[] = 'nasr_doc_download';
-        $vars[] = 'nasr_doc_view';
+        $vars[] = 'pdfdm_doc_download';
+        $vars[] = 'pdfdm_doc_view';
         return $vars;
     }
 
@@ -140,7 +140,7 @@ final class Nasr_Documents {
         if ( ! $filename || basename( $filename ) !== $filename ) {
             return false;
         }
-        $path = trailingslashit( nasr_docs_storage_dir() ) . $filename;
+        $path = trailingslashit( pdfdm_storage_dir() ) . $filename;
         return is_file( $path ) ? $path : false;
     }
 
@@ -150,8 +150,8 @@ final class Nasr_Documents {
     }
 
     public function handle_file_request() {
-        $download_id = absint( get_query_var( 'nasr_doc_download' ) );
-        $view_id     = absint( get_query_var( 'nasr_doc_view' ) );
+        $download_id = absint( get_query_var( 'pdfdm_doc_download' ) );
+        $view_id     = absint( get_query_var( 'pdfdm_doc_view' ) );
 
         if ( ! $download_id && ! $view_id ) {
             return;
@@ -178,7 +178,7 @@ final class Nasr_Documents {
         }
 
         // The viewer asks for the file as text, so download managers leave it alone.
-        if ( ! $download_id && isset( $_GET['nasr_data'] ) ) {
+        if ( ! $download_id && isset( $_GET['pdfdm_data'] ) ) {
             $this->send_as_text( $file );
         }
 
@@ -323,7 +323,7 @@ final class Nasr_Documents {
 
     // Saving ends in a redirect, so messages are stored until the next screen.
     private function add_notice( $message ) {
-        $key      = 'nasr_docs_notice_' . get_current_user_id();
+        $key      = 'pdfdm_notice_' . get_current_user_id();
         $messages = (array) get_transient( $key );
         $messages[] = $message;
         set_transient( $key, array_filter( $messages ), 120 );
@@ -337,7 +337,7 @@ final class Nasr_Documents {
         if ( ! get_option( 'permalink_structure' ) ) {
             echo '<div class="notice notice-warning"><p>برای کارکردن لینک اسناد، در «تنظیمات ← پیوندهای یکتا» گزینه‌ای غیر از «ساده» انتخاب کنید.</p></div>';
         }
-        $key = 'nasr_docs_notice_' . get_current_user_id();
+        $key = 'pdfdm_notice_' . get_current_user_id();
         foreach ( (array) get_transient( $key ) as $message ) {
             if ( $message ) {
                 echo '<div class="notice notice-error"><p>' . esc_html( $message ) . '</p></div>';
@@ -348,14 +348,14 @@ final class Nasr_Documents {
 
     public function document_template( $template ) {
         if ( is_singular( self::POST_TYPE ) ) {
-            return NASR_DOCS_PATH . 'templates/single-document.php';
+            return PDFDM_PATH . 'templates/single-document.php';
         }
         return $template;
     }
 
     public function add_meta_boxes() {
         add_meta_box(
-            'nasr_docs_file',
+            'pdfdm_file',
             'فایل PDF سند',
             array( $this, 'render_file_metabox' ),
             self::POST_TYPE,
@@ -365,17 +365,17 @@ final class Nasr_Documents {
     }
 
     public function render_file_metabox( $post ) {
-        wp_nonce_field( 'nasr_docs_save_' . $post->ID, 'nasr_docs_nonce' );
+        wp_nonce_field( 'pdfdm_save_' . $post->ID, 'pdfdm_nonce' );
         $filename = get_post_meta( $post->ID, self::META_FILE, true );
         $size = (int) get_post_meta( $post->ID, self::META_SIZE, true );
         ?>
         <p>فایل PDF را انتخاب کنید. با انتخاب فایل جدید، فایل قبلی پس از ذخیره موفق جایگزین می‌شود.</p>
-        <input type="file" name="nasr_docs_pdf" accept="application/pdf,.pdf" />
+        <input type="file" name="pdfdm_pdf" accept="application/pdf,.pdf" />
         <p class="description"><?php echo esc_html( 'حداکثر حجم: ' . size_format( self::MAX_FILE_SIZE ) ); ?></p>
         <?php if ( 'publish' === $post->post_status && $this->get_document_file( $post->ID ) ) : ?>
             <p><strong>لینک عمومی:</strong>
             <input type="text" class="large-text" dir="ltr" readonly onclick="this.select()" value="<?php echo esc_attr( get_permalink( $post ) ); ?>" />
-            <button type="button" class="button nasr-docs-copy" data-url="<?php echo esc_attr( get_permalink( $post ) ); ?>">کپی لینک</button></p>
+            <button type="button" class="button pdfdm-copy" data-url="<?php echo esc_attr( get_permalink( $post ) ); ?>">کپی لینک</button></p>
         <?php endif; ?>
         <?php if ( $filename ) : ?>
             <p><strong>فایل فعلی:</strong> <?php echo esc_html( $filename ); ?>
@@ -390,8 +390,8 @@ final class Nasr_Documents {
 
 
     public function save_document( $post_id, $post ) {
-        if ( ! isset( $_POST['nasr_docs_nonce'] ) ||
-            ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nasr_docs_nonce'] ) ), 'nasr_docs_save_' . $post_id ) ) {
+        if ( ! isset( $_POST['pdfdm_nonce'] ) ||
+            ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['pdfdm_nonce'] ) ), 'pdfdm_save_' . $post_id ) ) {
             return;
         }
         if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
@@ -417,11 +417,11 @@ final class Nasr_Documents {
     }
 
     private function handle_upload( $post_id ) {
-        if ( empty( $_FILES['nasr_docs_pdf']['name'] ) ) {
+        if ( empty( $_FILES['pdfdm_pdf']['name'] ) ) {
             return;
         }
 
-        $upload = $_FILES['nasr_docs_pdf'];
+        $upload = $_FILES['pdfdm_pdf'];
         if ( ! empty( $upload['error'] ) ) {
             $this->add_notice( 'آپلود فایل با خطا مواجه شد. محدودیت حجم و تنظیمات PHP را بررسی کنید.' );
             return;
@@ -433,7 +433,7 @@ final class Nasr_Documents {
         }
 
         // Enhanced file size limit: 100MB (can be customized via filter).
-        $max_size = apply_filters( 'nasr_docs_max_file_size', self::MAX_FILE_SIZE );
+        $max_size = apply_filters( 'pdfdm_max_file_size', self::MAX_FILE_SIZE );
         if ( (int) $upload['size'] > $max_size ) {
             $this->add_notice( 'حجم فایل بیشتر از حد مجاز (' . size_format( $max_size ) . ') است.' );
             return;
@@ -454,10 +454,10 @@ final class Nasr_Documents {
             return;
         }
 
-        $dir = nasr_docs_storage_dir();
+        $dir = pdfdm_storage_dir();
         self::protect_storage_directory();
         if ( ! wp_mkdir_p( $dir ) || ! is_writable( $dir ) ) {
-            $this->add_notice( 'پوشه wp-content/nasr-documents قابل نوشتن نیست.' );
+            $this->add_notice( 'پوشه wp-content/pdf-document-manager قابل نوشتن نیست.' );
             return;
         }
 
@@ -482,23 +482,23 @@ final class Nasr_Documents {
         foreach ( $columns as $key => $label ) {
             $new[ $key ] = $label;
             if ( 'title' === $key ) {
-                $new['nasr_docs_file'] = 'فایل PDF';
-                $new['nasr_docs_link'] = 'لینک عمومی';
+                $new['pdfdm_file'] = 'فایل PDF';
+                $new['pdfdm_link'] = 'لینک عمومی';
             }
         }
         return $new;
     }
 
     public function admin_column_content( $column, $post_id ) {
-        if ( 'nasr_docs_file' === $column ) {
+        if ( 'pdfdm_file' === $column ) {
             $file = $this->get_document_file( $post_id );
             echo $file ? esc_html( size_format( filesize( $file ) ) ) : 'بدون فایل';
         }
-        if ( 'nasr_docs_link' === $column ) {
+        if ( 'pdfdm_link' === $column ) {
             if ( 'publish' === get_post_status( $post_id ) && $this->get_document_file( $post_id ) ) {
                 $url = get_permalink( $post_id );
                 echo '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">مشاهده</a> | ';
-                echo '<button type="button" class="button-link nasr-docs-copy" data-url="' . esc_attr( $url ) . '">کپی لینک</button>';
+                echo '<button type="button" class="button-link pdfdm-copy" data-url="' . esc_attr( $url ) . '">کپی لینک</button>';
             } else {
                 echo 'پس از انتشار و بارگذاری فایل';
             }
@@ -513,13 +513,13 @@ final class Nasr_Documents {
         if ( ! $screen || self::POST_TYPE !== $screen->post_type ) {
             return;
         }
-        wp_enqueue_script( 'nasr-docs-admin', NASR_DOCS_URL . 'assets/js/admin.js', array(), NASR_DOCS_VERSION, true );
+        wp_enqueue_script( 'pdfdm-admin', PDFDM_URL . 'assets/js/admin.js', array(), PDFDM_VERSION, true );
     }
 
     public function frontend_assets() {
         if ( is_singular( self::POST_TYPE ) ) {
-            wp_enqueue_style( 'nasr-docs-viewer', NASR_DOCS_URL . 'assets/css/viewer.css', array(), NASR_DOCS_VERSION );
-            wp_enqueue_script( 'nasr-docs-viewer', NASR_DOCS_URL . 'assets/js/viewer.js', array(), NASR_DOCS_VERSION, true );
+            wp_enqueue_style( 'pdfdm-viewer', PDFDM_URL . 'assets/css/viewer.css', array(), PDFDM_VERSION );
+            wp_enqueue_script( 'pdfdm-viewer', PDFDM_URL . 'assets/js/viewer.js', array(), PDFDM_VERSION, true );
         }
     }
 
@@ -539,12 +539,12 @@ final class Nasr_Documents {
      */
     private function check_rate_limit() {
         // PDF.js range/fallback requests and shared (NAT/CGNAT) IPs need headroom:
-        // the old 10/min broke normal viewing. Filter: nasr_docs_rate_limit.
-        $limit = (int) apply_filters( 'nasr_docs_rate_limit', 60 );
+        // the old 10/min broke normal viewing. Filter: pdfdm_rate_limit.
+        $limit = (int) apply_filters( 'pdfdm_rate_limit', 60 );
         if ( $limit < 1 ) {
             return true;
         }
-        $key   = 'nasr_docs_rate_' . md5( $this->get_client_ip() );
+        $key   = 'pdfdm_rate_' . md5( $this->get_client_ip() );
         $count = (int) get_transient( $key );
         if ( $count >= $limit ) {
             return false;

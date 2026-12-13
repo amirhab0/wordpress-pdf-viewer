@@ -35,14 +35,14 @@ https://yoursite.com/documents/123/
 #### Access Rate Limit Status
 ```php
 // Check if current IP has hit rate limit
-$ip = Nasr_Documents::instance()->get_client_ip();
+$ip = PDF_Document_Manager::instance()->get_client_ip();
 // Limited to 10 requests/minute
 ```
 
 #### Customize File Size Limit
 ```php
 // In your theme functions.php or custom plugin
-add_filter( 'nasr_docs_max_file_size', function() {
+add_filter( 'pdfdm_max_file_size', function() {
     return 50 * 1024 * 1024; // 50MB instead of 100MB
 } );
 ```
@@ -92,7 +92,7 @@ add_filter( 'nasr_docs_max_file_size', function() {
 ### 6️⃣ File Size Limits
 - **What:** Maximum 100MB per file (configurable)
 - **Why:** Prevents storage exhaustion and slow uploads
-- **Filter:** `nasr_docs_max_file_size`
+- **Filter:** `pdfdm_max_file_size`
 
 ---
 
@@ -119,10 +119,10 @@ Your PDF is larger than 100MB.
 - **Config:** Add filter to increase limit (not recommended for shared hosting)
 
 ### "Storage folder is not writable"
-Permission error on wp-content/nasr-documents/
+Permission error on wp-content/pdf-document-manager/
 - **Solution:** 
   ```bash
-  chmod 755 wp-content/nasr-documents
+  chmod 755 wp-content/pdf-document-manager
   ```
 - **Why:** Plugin needs write access to store PDFs
 
@@ -157,7 +157,7 @@ Permission error on wp-content/nasr-documents/
 
 **Questions?**
 - Check server error logs: `wp-content/debug.log`
-- Review plugin constants in `nasr-documents.php`
+- Review plugin constants in `pdf-document-manager.php`
 - Inspect security headers with: `curl -I https://yoursite.com/documents/1/`
 
 ---

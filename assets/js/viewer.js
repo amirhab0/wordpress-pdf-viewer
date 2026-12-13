@@ -1,16 +1,16 @@
 (function () {
     'use strict';
-    const root = document.querySelector('.nasr-docs-viewer');
+    const root = document.querySelector('.pdfdm-viewer');
     if (!root) return;
-    const box = root.querySelector('.nasr-docs-pages');
-    const status = root.querySelector('.nasr-docs-status');
+    const box = root.querySelector('.pdfdm-pages');
+    const status = root.querySelector('.pdfdm-status');
     const isMobile = matchMedia('(max-width:760px), (pointer:coarse)').matches;
     const local = value => new URL(value, location.href).href;
     let failed = false, step = 'viewer', pdf, zoom = 1, width = 0, pages = [], observer, currentPage = 1, rotation = 0;
     let fileUrl = '';
     let searchResults = [], searchIndex = -1, searchTimer;
     const pageInput = root.querySelector('[data-page-input]'), pageTotal = root.querySelector('[data-page-total]');
-    const zoomLabel = root.querySelector('[data-zoom-label]'), progress = root.querySelector('.nasr-docs-progress span');
+    const zoomLabel = root.querySelector('[data-zoom-label]'), progress = root.querySelector('.pdfdm-progress span');
     const thumbs = root.querySelector('[data-thumbnails]');
 
     function updatePage(page) {
@@ -23,7 +23,7 @@
         box.scrollTo({ top, behavior: 'smooth' });
     }
     const inner = document.createElement('div');
-    inner.className = 'nasr-docs-canvas-list';
+    inner.className = 'pdfdm-canvas-list';
     box.appendChild(inner);
     // Remember which spot of which page is at a screen position, so zooming keeps it there.
     function anchorAt(x, y) {
@@ -118,7 +118,7 @@
         if (!thumbs || thumbs.hidden || !pdf) return;
         thumbs.replaceChildren();
         for (let i = 1; i <= pdf.numPages; i++) {
-            const button = document.createElement('button'); button.type = 'button'; button.className = 'nasr-docs-thumb'; button.setAttribute('aria-label', 'رفتن به صفحه ' + i);
+            const button = document.createElement('button'); button.type = 'button'; button.className = 'pdfdm-thumb'; button.setAttribute('aria-label', 'رفتن به صفحه ' + i);
             const canvas = document.createElement('canvas'), label = document.createElement('span'); label.textContent = i.toLocaleString('fa-IR'); button.append(canvas, label);
             button.addEventListener('click', () => { updatePage(i); goTo(i - 1); if (isMobile) thumbs.hidden = true; });
             thumbs.appendChild(button);
@@ -147,7 +147,7 @@
     async function start() {
         const lib = await loadPdfJs(); lib.GlobalWorkerOptions.workerSrc = local(root.dataset.worker); step = 'file';
         status.textContent = 'در حال دریافت فایل…';
-        const response = await fetch(local(root.dataset.src) + '?nasr_data=1', { credentials: 'same-origin' });
+        const response = await fetch(local(root.dataset.src) + '?pdfdm_data=1', { credentials: 'same-origin' });
         if (!response.ok) throw Object.assign(new Error('Could not load PDF'), { status: response.status });
         const b64 = (await response.text()).trim(), pad = b64.endsWith('==') ? 2 : (b64.endsWith('=') ? 1 : 0);
         const bytes = new Uint8Array(Math.floor(b64.length * 3 / 4) - pad); let offset = 0;
@@ -156,7 +156,7 @@
         // Copy for printing: PDF.js takes ownership of the original bytes.
         fileUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
         pdf = await lib.getDocument({ data: bytes, standardFontDataUrl: local(root.dataset.fonts), isEvalSupported: false }).promise; step = 'pages';
-        for (let i = 0; i < pdf.numPages; i++) { const el = document.createElement('div'); el.className = 'nasr-docs-sheet'; el.dataset.index = i; inner.appendChild(el); pages.push({ el, number: i + 1, version: 0, drawn: false, task: null }); }
+        for (let i = 0; i < pdf.numPages; i++) { const el = document.createElement('div'); el.className = 'pdfdm-sheet'; el.dataset.index = i; inner.appendChild(el); pages.push({ el, number: i + 1, version: 0, drawn: false, task: null }); }
         status.textContent = ''; pageTotal.textContent = pdf.numPages.toLocaleString('fa-IR'); pageInput.max = pdf.numPages;
         await layout();
         box.addEventListener('scroll', () => {
@@ -174,10 +174,10 @@
         root.querySelector('[data-fit]').addEventListener('click', () => { zoom = 1; zoomLabel.textContent = 'عرض صفحه'; layout().catch(fail); });
         root.querySelector('[data-fullscreen]').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen && root.requestFullscreen());
         root.querySelector('[data-rotate]').addEventListener('click', () => { rotation = (rotation + 90) % 360; layout().catch(fail); });
-        root.querySelector('[data-dark]').addEventListener('click', e => { root.classList.toggle('nasr-dark'); e.currentTarget.setAttribute('aria-pressed', root.classList.contains('nasr-dark')); });
+        root.querySelector('[data-dark]').addEventListener('click', e => { root.classList.toggle('pdfdm-dark'); e.currentTarget.setAttribute('aria-pressed', root.classList.contains('pdfdm-dark')); });
         root.querySelector('[data-print]').addEventListener('click', () => { const w = window.open(fileUrl, '_blank'); if (!w) { status.textContent = 'برای چاپ، پنجره بازشو را در مرورگر مجاز کنید.'; return; } w.addEventListener('load', () => { try { w.print(); } catch (_) {} }); });
         root.querySelector('[data-thumbs]').addEventListener('click', () => { thumbs.hidden = !thumbs.hidden; if (!thumbs.hidden) renderThumbs(); });
-        const searchBox = root.querySelector('.nasr-docs-search');
+        const searchBox = root.querySelector('.pdfdm-search');
         root.querySelector('[data-search-toggle]').addEventListener('click', () => { searchBox.hidden = !searchBox.hidden; if (!searchBox.hidden) root.querySelector('[data-search-input]').focus(); });
         root.querySelector('[data-search-input]').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => search().catch(fail), 400); });
         root.querySelector('[data-search-prev]').addEventListener('click', () => goSearch(-1)); root.querySelector('[data-search-next]').addEventListener('click', () => goSearch(1));
