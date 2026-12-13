@@ -1,7 +1,6 @@
 (function () {
     'use strict';
-    const root = document.querySelector('.pdfdm-viewer');
-    if (!root) return;
+    document.querySelectorAll('.pdfdm-viewer').forEach(function (root) {
     const box = root.querySelector('.pdfdm-pages');
     const status = root.querySelector('.pdfdm-status');
     const isMobile = matchMedia('(max-width:760px), (pointer:coarse)').matches;
@@ -183,4 +182,5 @@
         root.querySelector('[data-search-prev]').addEventListener('click', () => goSearch(-1)); root.querySelector('[data-search-next]').addEventListener('click', () => goSearch(1));
     }
     start().catch(fail);
+    });
 })();

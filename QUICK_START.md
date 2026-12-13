@@ -1,167 +1,36 @@
-# PDF Document Manager — Quick Start Guide
+# PDF Document Manager — راهنمای شروع سریع
 
-## What's New (Security Update)
+## نصب و افزودن سند
 
-This plugin includes security and stability fixes documented below:
+1. افزونه را در پوشه `wp-content/plugins/pdf-document-manager` نصب و از پیشخوان وردپرس فعال کنید.
+2. به **تنظیمات ← پیوندهای یکتا** بروید و تنظیمات را یک بار ذخیره کنید.
+3. از منوی **مدیریت اسناد** یک سند جدید بسازید، عنوان و توضیحات را وارد کنید، PDF را بارگذاری و دسته‌بندی را انتخاب کنید.
+4. سند را منتشر کنید تا لینک عمومی آن در فهرست اسناد نمایش داده شود.
 
-| Feature | Status | Details |
-|---------|--------|---------|
-| 🛡️ Rate Limiting | ✅ Active | 10 requests/minute per IP |
-| 🔐 CSRF Protection | ✅ Active | Nonce validation on downloads |
-| 📋 Security Headers | ✅ Active | CSP, X-Frame-Options, X-Content-Type-Options |
-| ✔️ MIME Validation | ✅ Enhanced | PDF signature + structure check |
-| 💾 Memory Optimization | ✅ Streaming | 64KB chunks for large files |
-| 📦 File Size Limits | ✅ Enforced | 100MB max upload |
+## نمایش کتابخانه اسناد
 
----
+در ویرایشگر برگه، بلوک **کتابخانه اسناد PDF** را اضافه کنید. می‌توانید تعداد اسناد هر صفحه، جستجو، دسته‌بندی‌ها و توضیحات را تنظیم کنید.
 
-## Usage
+یا از شورت‌کد استفاده کنید:
 
-### For End Users
-Nothing changes. Documents work exactly the same, but safer.
-
-**Public document link:**
-```
-https://yoursite.com/documents/123/
+```text
+[pdf_document_library per_page="12"]
 ```
 
-**Direct download** (automatically includes CSRF protection):
-```
-<a href="<?php echo esc_url( $download_url ); ?>">دانلود PDF</a>
-```
+## جاسازی یک نمایشگر
 
-### For Developers
+بلوک **نمایشگر سند PDF** را اضافه کنید و شناسه سند را در تنظیمات بلوک وارد کنید. شناسه در لینک عمومی سند دیده می‌شود.
 
-#### Access Rate Limit Status
-```php
-// Check if current IP has hit rate limit
-$ip = PDF_Document_Manager::instance()->get_client_ip();
-// Limited to 10 requests/minute
+یا از شورت‌کد استفاده کنید:
+
+```text
+[pdf_document id="123"]
 ```
 
-#### Customize File Size Limit
-```php
-// In your theme functions.php or custom plugin
-add_filter( 'pdfdm_max_file_size', function() {
-    return 50 * 1024 * 1024; // 50MB instead of 100MB
-} );
-```
+## جستجوی فارسی
 
-#### Disable Rate Limiting (Not Recommended)
-```php
-// Override check_rate_limit() in a custom plugin
-// This should only be done for testing or very specific use cases
-```
+جستجوی کتابخانه شکل‌های رایج عربی و فارسی «ی» و «ک»، نیم‌فاصله، اعراب و ارقام فارسی/عربی را یکسان‌سازی می‌کند. جستجو در عنوان و توضیحات سند انجام می‌شود.
 
----
+## دسترسی فایل‌ها
 
-## Security Features Explained
-
-### 1️⃣ Rate Limiting
-- **What:** Maximum 10 file requests per IP address per minute
-- **Why:** Prevents DDoS attacks and server overload
-- **HTTP Status:** 429 (Too Many Requests)
-
-### 2️⃣ CSRF Protection
-- **What:** Download links must include valid nonce token
-- **Why:** Prevents unauthorized cross-site requests
-- **HTTP Status:** 403 (Forbidden) if nonce invalid
-
-### 3️⃣ Security Headers
-- **What:** Strict CSP, X-Frame-Options, anti-sniffing headers
-- **Why:** Prevents XSS, clickjacking, and MIME type confusion attacks
-- **Headers Sent:**
-  ```
-  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'
-  X-Content-Type-Options: nosniff
-  X-Frame-Options: DENY
-  X-XSS-Protection: 1; mode=block
-  X-Robots-Tag: noindex, nofollow
-  ```
-
-### 4️⃣ MIME Type Validation
-- **What:** Verifies file is legitimate PDF before accepting
-- **Why:** Prevents malicious files disguised as PDFs
-- **Checks:** File signature, extension, MIME type, structure
-
-### 5️⃣ Memory Optimization
-- **What:** Large files streamed in 64KB chunks, not loaded entirely
-- **Why:** Prevents memory exhaustion on shared hosting
-- **Benefit:** Can handle multi-gigabyte files safely
-
-### 6️⃣ File Size Limits
-- **What:** Maximum 100MB per file (configurable)
-- **Why:** Prevents storage exhaustion and slow uploads
-- **Filter:** `pdfdm_max_file_size`
-
----
-
-## Troubleshooting
-
-### "Error 429 — Too Many Requests"
-You've made more than 10 file requests from your IP in the last minute.
-- **Solution:** Wait 1 minute and try again
-- **Why:** Prevents DDoS attacks
-
-### "Error 403 — Forbidden"
-The download link is missing or has an invalid security token.
-- **Solution:** Use the official download link from the document page
-- **Why:** CSRF protection prevents unauthorized downloads
-
-### "File is not a valid PDF"
-You tried to upload a non-PDF file.
-- **Solution:** Ensure the file is a real PDF, not a text file renamed to .pdf
-- **Why:** Malware protection
-
-### "File size exceeds limit"
-Your PDF is larger than 100MB.
-- **Solution:** Compress the PDF or split it into multiple documents
-- **Config:** Add filter to increase limit (not recommended for shared hosting)
-
-### "Storage folder is not writable"
-Permission error on wp-content/pdf-document-manager/
-- **Solution:** 
-  ```bash
-  chmod 755 wp-content/pdf-document-manager
-  ```
-- **Why:** Plugin needs write access to store PDFs
-
----
-
-## Admin Checklist
-
-- [ ] Verify documents still display correctly
-- [ ] Test download functionality
-- [ ] Check that nonce appears in download URLs
-- [ ] Confirm large files download without errors
-- [ ] Verify 429 error after 10 rapid requests
-- [ ] Check server logs for no new errors
-- [ ] Update documentation if rate limit is customized
-
----
-
-## Performance Impact
-
-✅ **Negligible**
-- Rate limiting: 1 transient check per request (~1ms)
-- CSRF nonce: Standard WordPress function (~1ms)
-- Security headers: HTTP header generation (~0ms)
-- MIME validation: ~5-10ms additional validation
-- Memory streaming: **Improves** performance for large files
-
----
-
-## Support & Documentation
-
-📄 **Full Technical Details:** See `SECURITY_IMPROVEMENTS.md`
-
-**Questions?**
-- Check server error logs: `wp-content/debug.log`
-- Review plugin constants in `pdf-document-manager.php`
-- Inspect security headers with: `curl -I https://yoursite.com/documents/1/`
-
----
-
-**Plugin Version:** 1.1.6 (Hardened)  
-**Last Updated:** 2026-12-13  
-**Status:** 🟢 All security fixes applied and tested
+اسناد منتشرشده عمومی هستند و شناسه لینک‌ها ترتیبی است؛ آن‌ها را برای فایل محرمانه استفاده نکنید. فایل‌ها در `wp-content/pdf-document-manager` ذخیره می‌شوند. افزونه برای Apache قانون `.htaccess` می‌سازد. برای Nginx، قانون مسدودسازی مسیر ذخیره‌سازی را که در `README.md` آمده به تنظیمات سایت اضافه کنید.

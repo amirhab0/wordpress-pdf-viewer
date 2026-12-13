@@ -21,6 +21,8 @@ final class PDF_Document_Manager {
     private function __construct() {
         add_action( 'init', array( $this, 'register_post_type' ) );
         add_action( 'init', array( $this, 'register_rewrite_rules' ), 20 );
+        add_action( 'init', array( $this, 'register_library_features' ), 30 );
+        add_filter( 'posts_search', array( $this, 'library_search_sql' ), 10, 2 );
         add_filter( 'query_vars', array( $this, 'query_vars' ) );
         add_filter( 'post_type_link', array( $this, 'document_permalink' ), 10, 2 );
         add_action( 'template_redirect', array( $this, 'handle_file_request' ), 0 );
@@ -101,6 +103,24 @@ final class PDF_Document_Manager {
             'menu_icon'           => 'dashicons-media-document',
             'capability_type'     => 'post',
             'map_meta_cap'        => true,
+        ) );
+
+        register_taxonomy( 'pdfdm_category', array( self::POST_TYPE ), array(
+            'labels' => array(
+                'name'          => 'دسته‌بندی اسناد',
+                'singular_name' => 'دسته‌بندی سند',
+                'search_items'  => 'جستجوی دسته‌بندی‌ها',
+                'all_items'     => 'همه دسته‌بندی‌ها',
+                'edit_item'     => 'ویرایش دسته‌بندی',
+                'add_new_item'  => 'افزودن دسته‌بندی',
+                'menu_name'     => 'دسته‌بندی‌ها',
+            ),
+            'public'            => false,
+            'show_ui'           => true,
+            'show_admin_column' => true,
+            'show_in_rest'      => true,
+            'hierarchical'      => true,
+            'rewrite'           => false,
         ) );
     }
 
@@ -368,7 +388,10 @@ final class PDF_Document_Manager {
         wp_nonce_field( 'pdfdm_save_' . $post->ID, 'pdfdm_nonce' );
         $filename = get_post_meta( $post->ID, self::META_FILE, true );
         $size = (int) get_post_meta( $post->ID, self::META_SIZE, true );
+        $description = get_post_meta( $post->ID, self::META_DESC, true );
         ?>
+        <p><label for="pdfdm_description"><strong>توضیحات سند</strong></label></p>
+        <textarea id="pdfdm_description" name="pdfdm_description" class="widefat" rows="4" placeholder="توضیح کوتاهی که در کتابخانه نمایش داده می‌شود"><?php echo esc_textarea( $description ); ?></textarea>
         <p>فایل PDF را انتخاب کنید. با انتخاب فایل جدید، فایل قبلی پس از ذخیره موفق جایگزین می‌شود.</p>
         <input type="file" name="pdfdm_pdf" accept="application/pdf,.pdf" />
         <p class="description"><?php echo esc_html( 'حداکثر حجم: ' . size_format( self::MAX_FILE_SIZE ) ); ?></p>
@@ -401,6 +424,14 @@ final class PDF_Document_Manager {
             return;
         }
 
+        if ( isset( $_POST['pdfdm_description'] ) && is_string( $_POST['pdfdm_description'] ) ) {
+            $description = sanitize_textarea_field( wp_unslash( $_POST['pdfdm_description'] ) );
+            if ( '' === $description ) {
+                delete_post_meta( $post_id, self::META_DESC );
+            } else {
+                update_post_meta( $post_id, self::META_DESC, $description );
+            }
+        }
 
         $this->handle_upload( $post_id );
 
@@ -505,6 +536,290 @@ final class PDF_Document_Manager {
         }
     }
 
+    public function register_library_features() {
+        add_shortcode( 'pdf_document_library', array( $this, 'render_library_shortcode' ) );
+        add_shortcode( 'pdf_document', array( $this, 'render_document_shortcode' ) );
+
+        if ( ! function_exists( 'register_block_type' ) ) {
+            return;
+        }
+
+        wp_register_script(
+            'pdfdm-editor-blocks',
+            PDFDM_URL . 'assets/js/blocks.js',
+            array( 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-server-side-render' ),
+            PDFDM_VERSION,
+            true
+        );
+        wp_register_style( 'pdfdm-library-editor', PDFDM_URL . 'assets/css/library.css', array(), PDFDM_VERSION );
+        wp_register_style( 'pdfdm-viewer-editor', PDFDM_URL . 'assets/css/viewer.css', array(), PDFDM_VERSION );
+
+        register_block_type( 'pdf-document-manager/library', array(
+            'editor_script'   => 'pdfdm-editor-blocks',
+            'editor_style'    => 'pdfdm-library-editor',
+            'attributes'      => array(
+                'perPage'          => array( 'type' => 'number', 'default' => 12 ),
+                'showSearch'       => array( 'type' => 'boolean', 'default' => true ),
+                'showCategories'   => array( 'type' => 'boolean', 'default' => true ),
+                'showDescription'  => array( 'type' => 'boolean', 'default' => true ),
+            ),
+            'render_callback' => array( $this, 'render_library_block' ),
+        ) );
+
+        register_block_type( 'pdf-document-manager/viewer', array(
+            'editor_script'   => 'pdfdm-editor-blocks',
+            'editor_style'    => 'pdfdm-viewer-editor',
+            'attributes'      => array(
+                'documentId' => array( 'type' => 'number', 'default' => 0 ),
+                'showTitle'  => array( 'type' => 'boolean', 'default' => true ),
+            ),
+            'render_callback' => array( $this, 'render_viewer_block' ),
+        ) );
+    }
+
+    public function render_library_shortcode( $attributes ) {
+        $attributes = shortcode_atts( array(
+            'per_page'         => 12,
+            'show_search'      => 'true',
+            'show_categories'  => 'true',
+            'show_description' => 'true',
+        ), $attributes, 'pdf_document_library' );
+
+        return $this->render_document_library( $attributes );
+    }
+
+    public function render_library_block( $attributes ) {
+        return $this->render_document_library( array(
+            'per_page'         => isset( $attributes['perPage'] ) ? $attributes['perPage'] : 12,
+            'show_search'      => ! empty( $attributes['showSearch'] ) ? 'true' : 'false',
+            'show_categories'  => ! empty( $attributes['showCategories'] ) ? 'true' : 'false',
+            'show_description' => ! empty( $attributes['showDescription'] ) ? 'true' : 'false',
+        ) );
+    }
+
+    public function render_viewer_block( $attributes ) {
+        return $this->render_document_shortcode( array(
+            'id'         => isset( $attributes['documentId'] ) ? $attributes['documentId'] : 0,
+            'show_title' => ! empty( $attributes['showTitle'] ) ? 'true' : 'false',
+        ) );
+    }
+
+    public function render_document_shortcode( $attributes ) {
+        $attributes = shortcode_atts( array(
+            'id'         => 0,
+            'show_title' => 'true',
+        ), $attributes, 'pdf_document' );
+        $post_id = absint( $attributes['id'] );
+
+        if ( ! $post_id || ! $this->public_document( $post_id ) || ! $this->get_document_file( $post_id ) ) {
+            return '';
+        }
+
+        wp_enqueue_style( 'pdfdm-viewer', PDFDM_URL . 'assets/css/viewer.css', array(), PDFDM_VERSION );
+        wp_enqueue_script( 'pdfdm-viewer', PDFDM_URL . 'assets/js/viewer.js', array(), PDFDM_VERSION, true );
+
+        ob_start();
+        ?>
+        <div class="pdfdm-page pdfdm-embed" dir="rtl">
+            <div class="pdfdm-container">
+            <?php if ( filter_var( $attributes['show_title'], FILTER_VALIDATE_BOOLEAN ) ) : ?>
+                <header class="pdfdm-heading">
+                    <div>
+                        <p class="pdfdm-eyebrow">مرکز اسناد</p>
+                        <h1><?php echo esc_html( get_the_title( $post_id ) ); ?></h1>
+                    </div>
+                    <a class="pdfdm-download" href="<?php echo esc_url( home_url( '/documents/' . $post_id . '/download/' ) ); ?>" download><span>دانلود PDF</span></a>
+                </header>
+            <?php else : ?>
+                <p><a class="pdfdm-download" href="<?php echo esc_url( home_url( '/documents/' . $post_id . '/download/' ) ); ?>" download>دانلود PDF</a></p>
+            <?php endif; ?>
+            <?php include PDFDM_PATH . 'templates/pdf-viewer.php'; ?>
+            </div>
+        </div>
+        <?php
+        return ob_get_clean();
+    }
+
+    private function render_document_library( $attributes ) {
+        $per_page = isset( $attributes['per_page'] ) ? absint( $attributes['per_page'] ) : 12;
+        $per_page = max( 1, min( 100, $per_page ) );
+        $show_search = ! isset( $attributes['show_search'] ) || filter_var( $attributes['show_search'], FILTER_VALIDATE_BOOLEAN );
+        $show_categories = ! isset( $attributes['show_categories'] ) || filter_var( $attributes['show_categories'], FILTER_VALIDATE_BOOLEAN );
+        $show_description = ! isset( $attributes['show_description'] ) || filter_var( $attributes['show_description'], FILTER_VALIDATE_BOOLEAN );
+        $search = isset( $_GET['pdfdm_search'] ) && is_string( $_GET['pdfdm_search'] ) ? wp_html_excerpt( sanitize_text_field( wp_unslash( $_GET['pdfdm_search'] ) ), 100, '' ) : '';
+        $category = isset( $_GET['pdfdm_category'] ) && is_string( $_GET['pdfdm_category'] ) ? sanitize_title( wp_unslash( $_GET['pdfdm_category'] ) ) : '';
+        $page = isset( $_GET['pdfdm_page'] ) && is_scalar( $_GET['pdfdm_page'] ) ? max( 1, absint( $_GET['pdfdm_page'] ) ) : 1;
+
+        $args = array(
+            'post_type'              => self::POST_TYPE,
+            'post_status'            => 'publish',
+            'posts_per_page'         => $per_page,
+            'paged'                  => $page,
+            'orderby'                => 'date',
+            'order'                  => 'DESC',
+            'ignore_sticky_posts'    => true,
+            'pdfdm_library_search'   => true,
+        );
+        if ( '' !== $search ) {
+            $args['s'] = $search;
+        }
+        if ( '' !== $category ) {
+            $args['tax_query'] = array(
+                array(
+                    'taxonomy' => 'pdfdm_category',
+                    'field'    => 'slug',
+                    'terms'    => $category,
+                ),
+            );
+        }
+
+        $documents = new WP_Query( $args );
+        wp_enqueue_style( 'pdfdm-library', PDFDM_URL . 'assets/css/library.css', array(), PDFDM_VERSION );
+        $terms = $show_categories ? get_terms( array( 'taxonomy' => 'pdfdm_category', 'hide_empty' => true ) ) : array();
+        $action = get_permalink();
+        $base_args = array_filter( array(
+            'pdfdm_search'   => $search,
+            'pdfdm_category' => $category,
+        ) );
+
+        ob_start();
+        ?>
+        <div class="pdfdm-library" dir="rtl">
+            <?php if ( $show_search || ( $show_categories && ! is_wp_error( $terms ) && $terms ) ) : ?>
+                <form class="pdfdm-library-filters" method="get" action="<?php echo esc_url( $action ); ?>">
+                    <?php if ( $show_search ) : ?>
+                        <label class="pdfdm-library-search-label">
+                            <span>جستجو در اسناد</span>
+                            <input type="search" name="pdfdm_search" value="<?php echo esc_attr( $search ); ?>" placeholder="عنوان یا توضیحات سند…">
+                        </label>
+                    <?php endif; ?>
+                    <?php if ( $show_categories && ! is_wp_error( $terms ) && $terms ) : ?>
+                        <label class="pdfdm-library-category-label">
+                            <span>دسته‌بندی</span>
+                            <select name="pdfdm_category">
+                                <option value="">همه دسته‌بندی‌ها</option>
+                                <?php foreach ( $terms as $term ) : ?>
+                                    <option value="<?php echo esc_attr( $term->slug ); ?>" <?php selected( $category, $term->slug ); ?>><?php echo esc_html( $term->name ); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </label>
+                    <?php endif; ?>
+                    <button type="submit">نمایش اسناد</button>
+                </form>
+            <?php endif; ?>
+
+            <?php if ( $documents->have_posts() ) : ?>
+                <ul class="pdfdm-library-list">
+                    <?php while ( $documents->have_posts() ) : $documents->the_post(); ?>
+                        <li class="pdfdm-library-item">
+                            <h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
+                            <?php if ( $show_description ) : ?>
+                                <?php $description = get_post_meta( get_the_ID(), self::META_DESC, true ); ?>
+                                <?php if ( $description ) : ?>
+                                    <p><?php echo esc_html( wp_trim_words( wp_strip_all_tags( $description ), 32 ) ); ?></p>
+                                <?php endif; ?>
+                            <?php endif; ?>
+                            <a class="pdfdm-library-open" href="<?php the_permalink(); ?>">مشاهده سند</a>
+                        </li>
+                    <?php endwhile; ?>
+                </ul>
+                <?php if ( $documents->max_num_pages > 1 ) : ?>
+                    <nav class="pdfdm-library-pagination" aria-label="صفحه‌های اسناد">
+                        <?php if ( $page > 1 ) : ?>
+                            <a href="<?php echo esc_url( add_query_arg( array_merge( $base_args, array( 'pdfdm_page' => $page - 1 ) ), $action ) ); ?>">صفحه قبل</a>
+                        <?php endif; ?>
+                        <span>صفحه <?php echo esc_html( number_format_i18n( $page ) ); ?> از <?php echo esc_html( number_format_i18n( $documents->max_num_pages ) ); ?></span>
+                        <?php if ( $page < $documents->max_num_pages ) : ?>
+                            <a href="<?php echo esc_url( add_query_arg( array_merge( $base_args, array( 'pdfdm_page' => $page + 1 ) ), $action ) ); ?>">صفحه بعد</a>
+                        <?php endif; ?>
+                    </nav>
+                <?php endif; ?>
+            <?php else : ?>
+                <p class="pdfdm-library-empty">سندی با این مشخصات پیدا نشد.</p>
+            <?php endif; ?>
+        </div>
+        <?php
+        wp_reset_postdata();
+        return ob_get_clean();
+    }
+
+    public function library_search_sql( $search_sql, $query ) {
+        global $wpdb;
+
+        if ( ! $query->get( 'pdfdm_library_search' ) || '' === trim( (string) $query->get( 's' ) ) ) {
+            return $search_sql;
+        }
+
+        $terms = preg_split( '/\s+/u', $this->normalize_search_text( $query->get( 's' ) ), -1, PREG_SPLIT_NO_EMPTY );
+        if ( ! $terms ) {
+            return ' AND 1=0';
+        }
+        $terms = array_slice( $terms, 0, 8 );
+
+        $title_expression   = $this->normalized_sql_expression( $wpdb->posts . '.post_title' );
+        $content_expression = $this->normalized_sql_expression( $wpdb->posts . '.post_content' );
+        $meta_expression    = $this->normalized_sql_expression( 'pdfdm_desc.meta_value' );
+        $conditions         = array();
+
+        foreach ( $terms as $term ) {
+            $like = '%' . $wpdb->esc_like( $term ) . '%';
+            $conditions[] = $wpdb->prepare(
+                "( {$title_expression} LIKE %s OR {$content_expression} LIKE %s OR EXISTS (SELECT 1 FROM {$wpdb->postmeta} AS pdfdm_desc WHERE pdfdm_desc.post_id = {$wpdb->posts}.ID AND pdfdm_desc.meta_key = %s AND {$meta_expression} LIKE %s) )",
+                $like,
+                $like,
+                self::META_DESC,
+                $like
+            );
+        }
+
+        return ' AND (' . implode( ' AND ', $conditions ) . ')';
+    }
+
+    private function normalize_search_text( $text ) {
+        $text = wp_strip_all_tags( (string) $text );
+        $text = strtr( $text, $this->search_character_map() );
+        $text = preg_replace( '/\s+/u', ' ', $text );
+        return trim( $text );
+    }
+
+    private function search_character_map() {
+        $map = array(
+            'ي'       => 'ی',
+            'ى'       => 'ی',
+            'ك'       => 'ک',
+            "\u{200C}" => '',
+            'ـ'       => '',
+            'ً'       => '',
+            'ٌ'       => '',
+            'ٍ'       => '',
+            'َ'       => '',
+            'ُ'       => '',
+            'ِ'       => '',
+            'ّ'       => '',
+            'ْ'       => '',
+            'ٰ'       => '',
+        );
+        $arabic_digits = array( '٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩' );
+        $persian_digits = array( '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹' );
+        foreach ( range( 0, 9 ) as $digit ) {
+            $map[ $arabic_digits[ $digit ] ] = (string) $digit;
+            $map[ $persian_digits[ $digit ] ] = (string) $digit;
+        }
+        return $map;
+    }
+
+    private function normalized_sql_expression( $column ) {
+        global $wpdb;
+
+        $expression = $column;
+        foreach ( $this->search_character_map() as $from => $to ) {
+            $from_sql = $wpdb->prepare( '%s', $from );
+            $to_sql   = $wpdb->prepare( '%s', $to );
+            $expression = "REPLACE({$expression}, {$from_sql}, {$to_sql})";
+        }
+        return $expression;
+    }
+
     public function admin_assets( $hook ) {
         if ( 'edit.php' !== $hook && 'post.php' !== $hook && 'post-new.php' !== $hook ) {
             return;
@@ -517,9 +832,22 @@ final class PDF_Document_Manager {
     }
 
     public function frontend_assets() {
-        if ( is_singular( self::POST_TYPE ) ) {
+        $needs_viewer = is_singular( self::POST_TYPE );
+        $needs_library = false;
+        if ( is_singular() ) {
+            global $post;
+            $content = $post instanceof WP_Post ? $post->post_content : '';
+            $has_viewer_block = function_exists( 'has_block' ) && has_block( 'pdf-document-manager/viewer', $content );
+            $has_library_block = function_exists( 'has_block' ) && has_block( 'pdf-document-manager/library', $content );
+            $needs_viewer = $needs_viewer || has_shortcode( $content, 'pdf_document' ) || $has_viewer_block;
+            $needs_library = has_shortcode( $content, 'pdf_document_library' ) || $has_library_block;
+        }
+        if ( $needs_viewer ) {
             wp_enqueue_style( 'pdfdm-viewer', PDFDM_URL . 'assets/css/viewer.css', array(), PDFDM_VERSION );
             wp_enqueue_script( 'pdfdm-viewer', PDFDM_URL . 'assets/js/viewer.js', array(), PDFDM_VERSION, true );
+        }
+        if ( $needs_library ) {
+            wp_enqueue_style( 'pdfdm-library', PDFDM_URL . 'assets/css/library.css', array(), PDFDM_VERSION );
         }
     }
 

@@ -1,0 +1,19 @@
+.pdfdm-library { --pdfdm-ink:#172a46; --pdfdm-muted:#66758c; --pdfdm-line:#dfe6ef; --pdfdm-accent:#164b85; color:var(--pdfdm-ink); direction:rtl; }
+.pdfdm-library *, .pdfdm-library *::before, .pdfdm-library *::after { box-sizing:border-box; }
+.pdfdm-library-filters { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; margin:0 0 22px; padding:16px; border:1px solid var(--pdfdm-line); border-radius:12px; background:#f7f9fc; }
+.pdfdm-library-filters label { display:flex; flex:1 1 220px; flex-direction:column; gap:6px; color:var(--pdfdm-muted); font-size:13px; }
+.pdfdm-library-filters input, .pdfdm-library-filters select { width:100%; min-height:42px; margin:0; padding:8px 12px; border:1px solid var(--pdfdm-line); border-radius:8px; background:#fff; color:var(--pdfdm-ink); font:inherit; }
+.pdfdm-library-filters button { min-height:42px; padding:8px 18px; border:0; border-radius:8px; background:var(--pdfdm-accent); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+.pdfdm-library-filters button:hover { background:#103a69; }
+.pdfdm-library-filters input:focus-visible, .pdfdm-library-filters select:focus-visible, .pdfdm-library-filters button:focus-visible { outline:2px solid #4b8fd8; outline-offset:2px; }
+.pdfdm-library-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr)); gap:16px; margin:0; padding:0; list-style:none; }
+.pdfdm-library-item { display:flex; flex-direction:column; align-items:flex-start; gap:10px; min-width:0; padding:20px; border:1px solid var(--pdfdm-line); border-radius:12px; background:#fff; box-shadow:0 4px 16px rgba(23,42,70,.05); }
+.pdfdm-library-item h3 { margin:0; font-size:18px; line-height:1.6; }
+.pdfdm-library-item h3 a { color:var(--pdfdm-ink); text-decoration:none; overflow-wrap:anywhere; }
+.pdfdm-library-item h3 a:hover { color:var(--pdfdm-accent); }
+.pdfdm-library-item p { margin:0; color:var(--pdfdm-muted); font-size:14px; line-height:1.8; }
+.pdfdm-library-open { margin-top:auto; color:var(--pdfdm-accent); font-weight:700; text-decoration:none; }
+.pdfdm-library-open:hover { text-decoration:underline; }
+.pdfdm-library-pagination { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:18px; margin-top:24px; color:var(--pdfdm-muted); }
+.pdfdm-library-pagination a { color:var(--pdfdm-accent); font-weight:700; text-decoration:none; }
+.pdfdm-library-empty { padding:24px; border:1px dashed var(--pdfdm-line); border-radius:10px; color:var(--pdfdm-muted); text-align:center; }
