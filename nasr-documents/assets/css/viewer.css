@@ -1,0 +1,53 @@
+/* Every rule is scoped under .nasr-docs-page so theme button and input styles cannot win. */
+.nasr-docs-page { --ink:#172a46; --muted:#66758c; --accent:#164b85; --line:#dfe6ef; --panel:#fff; --desk:#eef2f7; --hover:#edf3fa; padding:40px 16px 64px; direction:rtl; color:var(--ink); }
+.nasr-docs-page *, .nasr-docs-page *::before, .nasr-docs-page *::after { box-sizing:border-box; }
+.nasr-docs-page [hidden] { display:none !important; }
+.nasr-docs-page .nasr-docs-container { max-width:1120px; margin:0 auto; }
+.nasr-docs-page svg { width:19px; height:19px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.nasr-docs-page .nasr-docs-heading { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; margin:0 0 22px; padding:0; max-width:none; }
+.nasr-docs-page .nasr-docs-eyebrow { margin:0 0 6px; color:var(--accent); font-size:13px; font-weight:700; }
+.nasr-docs-page h1 { margin:0; color:var(--ink); font-size:clamp(22px,3vw,32px); line-height:1.5; overflow-wrap:anywhere; }
+.nasr-docs-page .nasr-docs-description { margin-top:6px; color:var(--muted); }
+.nasr-docs-page a.nasr-docs-download { display:inline-flex; align-items:center; gap:9px; padding:12px 24px; border-radius:10px; background:var(--accent); color:#fff; font-weight:700; text-decoration:none; box-shadow:0 6px 16px rgba(22,75,133,.22); }
+.nasr-docs-page a.nasr-docs-download:hover { background:#103a69; color:#fff; }
+.nasr-docs-page .nasr-docs-viewer { position:relative; overflow:hidden; max-width:100%; border:1px solid var(--line); border-radius:16px; background:var(--panel); color:var(--ink); box-shadow:0 14px 40px rgba(23,42,70,.09); }
+.nasr-docs-page .nasr-docs-viewer.nasr-dark { --ink:#e4eaf3; --muted:#9daabd; --line:#343e4f; --panel:#1f2632; --desk:#141922; --hover:#2d3747; }
+.nasr-docs-page .nasr-docs-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-bottom:1px solid var(--line); }
+.nasr-docs-page .nasr-docs-group { display:flex; align-items:center; gap:2px; }
+.nasr-docs-page .nasr-docs-viewer button { display:inline-flex; align-items:center; justify-content:center; width:38px; min-width:0; height:38px; margin:0; padding:0; border:0; border-radius:9px; background:transparent !important; box-shadow:none; color:var(--ink) !important; font:inherit; font-size:13px; line-height:1; cursor:pointer; }
+.nasr-docs-page .nasr-docs-viewer button:hover, .nasr-docs-page .nasr-docs-viewer button[aria-pressed="true"] { background:var(--hover) !important; color:var(--ink) !important; }
+.nasr-docs-page .nasr-docs-viewer button:focus-visible, .nasr-docs-page .nasr-docs-viewer input:focus-visible { outline:2px solid #4b8fd8; outline-offset:1px; }
+.nasr-docs-page .nasr-docs-viewer button.nasr-docs-zoom { width:auto; min-width:76px; padding:0 8px; }
+.nasr-docs-page .nasr-docs-counter { display:inline-flex; align-items:center; gap:6px; color:var(--muted); font-size:13px; }
+.nasr-docs-page .nasr-docs-counter i { font-style:normal; }
+.nasr-docs-page .nasr-docs-viewer input { margin:0; height:34px; border:1px solid var(--line); border-radius:8px; background:var(--desk); color:var(--ink); font:inherit; font-size:14px; box-shadow:none; }
+.nasr-docs-page .nasr-docs-viewer input[type=number] { width:52px; padding:0 4px; text-align:center; appearance:textfield; -moz-appearance:textfield; }
+.nasr-docs-page .nasr-docs-viewer input::-webkit-inner-spin-button { appearance:none; }
+.nasr-docs-page .nasr-docs-status { display:block; padding:8px 14px; color:var(--muted); font-size:13px; text-align:center; }
+.nasr-docs-page .nasr-docs-status:empty { display:none; }
+.nasr-docs-page .nasr-docs-search { display:flex; align-items:center; gap:6px; padding:8px 12px; border-bottom:1px solid var(--line); }
+.nasr-docs-page .nasr-docs-viewer .nasr-docs-search input { flex:1; width:auto; min-width:0; padding:0 12px; }
+.nasr-docs-page [data-search-count] { color:var(--muted); font-size:12px; }
+.nasr-docs-page .nasr-docs-progress { height:3px; background:var(--line); direction:rtl; }
+.nasr-docs-page .nasr-docs-progress span { display:block; width:0; height:100%; background:#4b8fd8; transition:width .2s; }
+.nasr-docs-page .nasr-docs-workspace { position:relative; display:flex; height:78vh; min-height:380px; background:var(--desk); }
+.nasr-docs-page .nasr-docs-pages { flex:1; min-width:0; overflow:auto; padding:20px 16px; }
+.nasr-docs-page .nasr-docs-pages { touch-action:pan-x pan-y; }
+.nasr-docs-page .nasr-docs-canvas-list { width:max-content; min-width:100%; }
+.nasr-docs-page .nasr-docs-sheet { margin:0 auto 18px; background:#fff; border-radius:3px; box-shadow:0 4px 18px rgba(10,25,50,.16); }
+.nasr-docs-page .nasr-docs-sheet canvas { display:block; width:100%; height:100%; max-width:none; }
+.nasr-docs-page .nasr-docs-thumbnails { flex:0 0 150px; overflow:auto; padding:12px 10px; border-inline-end:1px solid var(--line); background:var(--panel); }
+.nasr-docs-page .nasr-docs-viewer button.nasr-docs-thumb { flex-direction:column; gap:6px; width:100%; height:auto; margin:0 0 8px; padding:8px; color:var(--muted); }
+.nasr-docs-page .nasr-docs-thumb canvas { max-width:100%; height:auto; background:#fff; box-shadow:0 2px 8px rgba(10,25,50,.18); }
+.nasr-docs-page .nasr-docs-missing { padding:40px; text-align:center; }
+.nasr-docs-page .nasr-docs-viewer:fullscreen { display:flex; flex-direction:column; border-radius:0; }
+.nasr-docs-page .nasr-docs-viewer:fullscreen .nasr-docs-workspace { flex:1; height:auto; min-height:0; }
+@media (max-width:760px) {
+  .nasr-docs-page { padding:24px 8px 40px; }
+  .nasr-docs-page a.nasr-docs-download { width:100%; justify-content:center; }
+  .nasr-docs-page .nasr-docs-toolbar { justify-content:center; }
+  .nasr-docs-page .nasr-docs-viewer .nasr-docs-extra { display:none; }
+  .nasr-docs-page .nasr-docs-thumbnails { position:absolute; z-index:5; inset-block:0; inset-inline-start:0; width:130px; box-shadow:0 0 24px rgba(10,25,50,.25); }
+  .nasr-docs-page .nasr-docs-pages { padding:12px 8px; }
+}
+@media print { .nasr-docs-page { display:none !important; } }
